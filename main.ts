@@ -2,12 +2,12 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import * as cheerio from "https://esm.sh/cheerio@1.0.0-rc.12";
 
 // 🔐 LOGIN DETAILS (YAHAN CHANGE KARNA HAI)
-const EMAIL = "afaquekhan839@gmail.com";       // example: test@gmail.com
-const PASSWORD = "afaquekhan786"; // example: 123456
+const EMAIL = "afaquekhan";       // example: test@gmail.com
+const PASSWORD = "Afaquekhan786"; // example: 123456
 
 // 🔗 IVASMS URLs
-const LOGIN_URL = "https://www.ivasms.com/login";
-const MESSAGE_URL = "https://www.ivasms.com/portal/live/my_sms";
+const LOGIN_URL = "http://139.99.63.204/ints/";
+const MESSAGE_URL = "http://139.99.63.204/ints/agent/SMSCDRReports";
 
 serve(async (req) => {
   if (req.method !== "GET") {
