@@ -1,69 +1,49 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import * as cheerio from "https://esm.sh/cheerio@1.0.0-rc.12";
 
-// 🔐 LOGIN DETAILS (YAHAN CHANGE KARNA HAI)
-const EMAIL = "afaquekhan";       // example: test@gmail.com
-const PASSWORD = "Afaquekhan786"; // example: 123456
+// 🔐 LOGIN DETAILS (REFERENCE)
+const USERNAME = "afaquekhan";   // example: afaquekhan839
+const PASSWORD = "Afaquekhan786";   // example: yourpassword
 
-// 🔗 IVASMS URLs
-const LOGIN_URL = "http://139.99.63.204/ints/";
-const MESSAGE_URL = "http://139.99.63.204/ints/agent/SMSCDRReports";
+// 🔐 SESSION COOKIE (BROWSER SE COPY)
+const COOKIE = "COOKIE_HERE";
 
-serve(async (req) => {
-  if (req.method !== "GET") {
-    return new Response(
-      JSON.stringify({ error: "GET only" }),
-      { status: 405, headers: { "Content-Type": "application/json" } }
-    );
-  }
+// 📩 SMS PAGE
+const MESSAGE_URL = "https://www.139.99.63.204/ints/agent/SMSCDRReports";
 
+serve(async (_req) => {
   try {
-    // 🔐 LOGIN REQUEST
-    const loginRes = await fetch(LOGIN_URL, {
-      method: "POST",
+    const res = await fetch(MESSAGE_URL, {
       headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-        "User-Agent": "Mozilla/5.0"
-      },
-      body: new URLSearchParams({
-        email: EMAIL,
-        password: PASSWORD
-      }),
-      redirect: "manual"
+        "Cookie": COOKIE,
+        "User-Agent": "Mozilla/5.0",
+        "Accept": "text/html"
+      }
     });
 
-    const cookie = loginRes.headers.get("set-cookie");
-    if (!cookie) {
+    if (!res.ok) {
       return new Response(
-        JSON.stringify({ error: "Login failed" }),
+        JSON.stringify({ error: "Session expired. Login again & update cookie." }),
         { status: 401, headers: { "Content-Type": "application/json" } }
       );
     }
 
-    // 📩 FETCH MESSAGES PAGE
-    const msgRes = await fetch(MESSAGE_URL, {
-      headers: {
-        "Cookie": cookie,
-        "User-Agent": "Mozilla/5.0"
-      }
-    });
-
-    const html = await msgRes.text();
+    const html = await res.text();
     const $ = cheerio.load(html);
 
     let messages: string[] = [];
 
-    // 🧠 SIMPLE SMS PICK (TABLE ROWS)
+    // 🧠 Read SMS table rows
     $("tr").each((_, row) => {
-      const text = $(row).text().trim();
-      if (text.length > 20) {
-        messages.push(text);
-      }
+      const text = $(row).text().replace(/\s+/g, " ").trim();
+      if (text.length > 20) messages.push(text);
     });
 
     return new Response(
       JSON.stringify({
         success: true,
+        account: { username: USERNAME, password_set: PASSWORD !== "PASSWORD_HERE" },
+        total_messages: messages.length,
         messages
       }),
       { headers: { "Content-Type": "application/json" } }
